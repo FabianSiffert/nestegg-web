@@ -1,73 +1,67 @@
-# React + TypeScript + Vite
+# nestegg web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Web client for nestegg, a personal investment tracker for securities, crypto, collectibles, real estate and cash. Prices are entered by hand and their history is shown as a chart.
 
-Currently, two official plugins are available:
+The REST API lives in [nestegg-backend](https://github.com/FabianSiffert/nestegg-backend).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech stack
 
-## React Compiler
+- React, TypeScript and Vite
+- TanStack Router (file-based, type-safe routing)
+- TanStack Query (server state)
+- Tailwind CSS and shadcn/ui
+- openapi-typescript, openapi-fetch and openapi-react-query (typed API access)
+- ESLint, Prettier, husky and lint-staged
+- pnpm
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting started
 
-## Expanding the ESLint configuration
+Requirements: Node.js, pnpm, and a running [nestegg-backend](https://github.com/FabianSiffert/nestegg-backend) on `http://localhost:8080`.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-	globalIgnores(['dist']),
-	{
-		files: ['**/*.{ts,tsx}'],
-		extends: [
-			// Other configs...
-
-			// Remove tseslint.configs.recommended and replace with this
-			tseslint.configs.recommendedTypeChecked,
-			// Alternatively, use this for stricter rules
-			tseslint.configs.strictTypeChecked,
-			// Optionally, add this for stylistic rules
-			tseslint.configs.stylisticTypeChecked,
-
-			// Other configs...
-		],
-		languageOptions: {
-			parserOptions: {
-				project: ['./tsconfig.node.json', './tsconfig.app.json'],
-				tsconfigRootDir: import.meta.dirname,
-			},
-			// other options...
-		},
-	},
-])
+```sh
+pnpm install
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The app runs on `http://localhost:5173`. The backend's CORS configuration allows this port.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+The API base URL is set through `VITE_API_BASE_URL` in `.env.development`. To override it locally, put the variable in `.env.development.local`, which git ignores.
 
-export default defineConfig([
-	globalIgnores(['dist']),
-	{
-		files: ['**/*.{ts,tsx}'],
-		extends: [
-			// Other configs...
-			// Enable lint rules for React
-			reactX.configs['recommended-typescript'],
-			// Enable lint rules for React DOM
-			reactDom.configs.recommended,
-		],
-		languageOptions: {
-			parserOptions: {
-				project: ['./tsconfig.node.json', './tsconfig.app.json'],
-				tsconfigRootDir: import.meta.dirname,
-			},
-			// other options...
-		},
-	},
-])
+## Scripts
+
+| Script              | Description                                       |
+| ------------------- | ------------------------------------------------- |
+| `pnpm dev`          | Start the dev server                              |
+| `pnpm build`        | Type-check and build for production               |
+| `pnpm preview`      | Serve the production build locally                |
+| `pnpm lint`         | Run ESLint                                        |
+| `pnpm format`       | Format all files with Prettier                    |
+| `pnpm api:update`   | Download the latest OpenAPI spec from the backend |
+| `pnpm api:generate` | Generate TypeScript types from the spec           |
+
+## API types
+
+The API types are generated from the backend's OpenAPI spec, not written by hand. When the backend changes its API, the TypeScript compiler shows which frontend code breaks, instead of the break surfacing as a runtime bug.
+
+1. The backend commits its spec as `openapi.json` on `main`. A backend test keeps the file up to date.
+2. `pnpm api:update` downloads it to `openapi/openapi.json`.
+3. `pnpm api:generate` turns it into `src/api/schema.d.ts`.
+4. `src/api/client.ts` creates a typed `fetch` client (`api`) and TanStack Query hooks (`$api`) from these types.
+
+Both the spec and the generated types are committed, so every API change shows up in a diff. Prettier ignores both files, so they always match the generator output exactly.
+
+Automated syncing through GitHub Actions is planned.
+
+## Project structure
+
 ```
+openapi/            OpenAPI spec downloaded from the backend
+src/api/            Generated schema and typed API client
+src/components/ui/  shadcn/ui components (source owned by this repo)
+src/lib/            Shared utilities
+src/routes/         File-based routes; src/routeTree.gen.ts is generated from them
+```
+
+## License
+
+[Apache License 2.0](LICENSE)
