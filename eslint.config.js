@@ -19,4 +19,9 @@ export default defineConfig([
 			globals: globals.browser,
 		},
 	},
+	// Route files must export `Route`, and the router plugin's code splitting keeps HMR working for their components. shadcn/ui files export variant helpers by design.
+	{
+		files: ['src/components/ui/**/*.tsx', 'src/routes/**/*.tsx'],
+		rules: { 'react-refresh/only-export-components': 'off' },
+	},
 ])
