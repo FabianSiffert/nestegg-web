@@ -1,3 +1,4 @@
 openapi/
 pnpm-lock.yaml
 routeTree.gen.ts
+src/api/schema.d.ts
