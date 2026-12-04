@@ -1,12 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Button } from '@/components/ui/button'
+import { $api } from '@/api/client'
 
 function AssetListPage() {
+	const { data, isPending, error } = $api.useQuery('get', '/api/v1/assets')
+
+	if (isPending) return <p>Loading…</p>
+	if (error) return <p>Failed to load assets</p>
+
 	return (
-		<>
-			<h1 className="text-3xl font-bold text-emerald-600">nestegg</h1>
-			<Button>Add asset</Button>
-		</>
+		<ul>
+			{data.map((asset) => (
+				<li key={asset.id}>{asset.name}</li>
+			))}
+		</ul>
 	)
 }
 
