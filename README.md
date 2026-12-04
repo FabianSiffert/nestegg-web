@@ -52,6 +52,10 @@ Both the spec and the generated types are committed, so every API change shows u
 
 Automated syncing through GitHub Actions is planned.
 
+## Planned
+
+- Accounts with Google sign-in
+
 ## Project structure
 
 ```
