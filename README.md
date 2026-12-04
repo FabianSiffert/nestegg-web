@@ -1,6 +1,6 @@
 # nestegg web
 
-Web client for nestegg, a personal investment tracker for securities, crypto, collectibles, real estate and cash. Prices are entered by hand and their history is shown as a chart.
+Web client for nestegg, a tracker for every kind of investment: stocks and ETFs, collectibles, real estate, or anything else worth keeping an eye on. Prices are entered by hand and their history is shown as a chart.
 
 The REST API lives in [nestegg-backend](https://github.com/FabianSiffert/nestegg-backend).
 
