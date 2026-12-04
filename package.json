@@ -4,6 +4,7 @@
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
+		"api:update": "curl -fsSL --create-dirs -o openapi/openapi.json https://raw.githubusercontent.com/FabianSiffert/nestegg-backend/main/openapi.json",
 		"dev": "vite",
 		"build": "tsc -b && vite build",
 		"lint": "eslint .",
