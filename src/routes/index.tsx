@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { $api } from '@/api/client'
-import type { components } from '@/api/schema'
 import {
 	Card,
 	CardContent,
@@ -8,24 +7,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from '@/components/ui/card'
-
-type AssetType = components['schemas']['AssetResponse']['type']
-
-const assetTypeLabels: Record<AssetType, string> = {
-	SECURITY: 'Security',
-	CRYPTO: 'Crypto',
-	COLLECTIBLE: 'Collectible',
-	REAL_ESTATE: 'Real estate',
-	CASH: 'Cash',
-	OTHER: 'Other',
-}
-
-function formatPrice(unitPrice: string, currency: string) {
-	return new Intl.NumberFormat(undefined, {
-		style: 'currency',
-		currency,
-	}).format(Number(unitPrice))
-}
+import { formatAssetType, formatPrice } from '@/lib/format'
 
 function AssetListPage() {
 	const { data, isPending, error } = $api.useQuery('get', '/api/v1/assets')
@@ -45,7 +27,7 @@ function AssetListPage() {
 					<Card className="h-full transition-colors hover:bg-muted">
 						<CardHeader>
 							<CardTitle>{asset.name}</CardTitle>
-							<CardDescription>{assetTypeLabels[asset.type]}</CardDescription>
+							<CardDescription>{formatAssetType(asset.type)}</CardDescription>
 						</CardHeader>
 						<CardContent>
 							{asset.latestPrice
