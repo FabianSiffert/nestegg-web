@@ -50,7 +50,9 @@ The API types are generated from the backend's OpenAPI spec, not written by hand
 
 Both the spec and the generated types are committed, so every API change shows up in a diff. Prettier ignores both files, so they always match the generator output exactly.
 
-Automated syncing through GitHub Actions is planned.
+The workflow `.github/workflows/api-spec-sync.yml` runs both steps daily and can also be started manually. When the spec has changed, it opens or updates the pull request "Update API spec". CI runs on that pull request, so a breaking API change shows up as a failing type check or build before it is merged.
+
+The workflow authenticates with the repository secret `SPEC_SYNC_TOKEN`, a fine-grained personal access token with write access to contents and pull requests. Pull requests created with the default `GITHUB_TOKEN` do not trigger other workflows, so CI would not run on them. The token expires; when it does, the sync fails until a new token is stored in the secret.
 
 ## Planned
 
