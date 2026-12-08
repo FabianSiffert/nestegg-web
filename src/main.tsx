@@ -6,7 +6,24 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { routeTree } from './routeTree.gen'
 import './index.css'
 
-const queryClient = new QueryClient()
+function isClientError(error: unknown) {
+	return (
+		typeof error === 'object' &&
+		error !== null &&
+		'status' in error &&
+		typeof error.status === 'number' &&
+		error.status >= 400 &&
+		error.status < 500
+	)
+}
+
+const queryClient = new QueryClient({
+	defaultOptions: {
+		queries: {
+			retry: (failureCount, error) => !isClientError(error) && failureCount < 3,
+		},
+	},
+})
 const router = createRouter({ routeTree })
 
 declare module '@tanstack/react-router' {
