@@ -1,6 +1,13 @@
-import { Outlet, createRootRoute, Link } from '@tanstack/react-router'
+import type { QueryClient } from '@tanstack/react-query'
+import {
+	Outlet,
+	createRootRouteWithContext,
+	Link,
+} from '@tanstack/react-router'
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{
+	queryClient: QueryClient
+}>()({
 	component: RootComponent,
 })
 

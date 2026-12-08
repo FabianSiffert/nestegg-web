@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { assetQueries } from '@/api/assets'
 import {
@@ -26,10 +26,8 @@ function AssetListPage() {
 }
 
 function AssetList() {
-	const { data, isPending, error } = useQuery(assetQueries.list())
+	const { data } = useSuspenseQuery(assetQueries.list())
 
-	if (isPending) return <p>Loading…</p>
-	if (error) return <p>Failed to load assets</p>
 	if (data.length === 0) return <p>No assets yet</p>
 
 	return (
@@ -58,5 +56,7 @@ function AssetList() {
 }
 
 export const Route = createFileRoute('/')({
+	loader: ({ context: { queryClient } }) =>
+		queryClient.ensureQueryData(assetQueries.list()),
 	component: AssetListPage,
 })

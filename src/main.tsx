@@ -4,18 +4,13 @@ import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { routeTree } from './routeTree.gen'
+import { isClientError } from '@/api/errors'
+import {
+	ErrorState,
+	NotFoundState,
+	PendingState,
+} from '@/components/route-states'
 import './index.css'
-
-function isClientError(error: unknown) {
-	return (
-		typeof error === 'object' &&
-		error !== null &&
-		'status' in error &&
-		typeof error.status === 'number' &&
-		error.status >= 400 &&
-		error.status < 500
-	)
-}
 
 const queryClient = new QueryClient({
 	defaultOptions: {
@@ -24,7 +19,15 @@ const queryClient = new QueryClient({
 		},
 	},
 })
-const router = createRouter({ routeTree })
+const router = createRouter({
+	routeTree,
+	context: { queryClient },
+	defaultPreload: 'intent',
+	defaultPreloadStaleTime: 0,
+	defaultPendingComponent: PendingState,
+	defaultErrorComponent: ErrorState,
+	defaultNotFoundComponent: NotFoundState,
+})
 
 declare module '@tanstack/react-router' {
 	interface Register {

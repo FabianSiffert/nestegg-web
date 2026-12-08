@@ -1,19 +1,16 @@
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { assetQueries, useUpdateAsset } from '@/api/assets'
+import { rethrowNotFound } from '@/api/errors'
 import { AssetForm } from '@/components/assets/asset-form'
 
 function EditAssetPage() {
 	const { assetId } = Route.useParams()
-	const asset = useQuery(assetQueries.detail(assetId))
+	const { data: asset } = useSuspenseQuery(assetQueries.detail(assetId))
 	const updateAsset = useUpdateAsset(assetId)
 	const navigate = useNavigate()
 
-	if (asset.isPending) return <p>Loading…</p>
-	if (asset.error?.status === 404) return <p>Asset not found</p>
-	if (asset.error) return <p>Failed to load asset</p>
-
-	const { name, type, currency, notes } = asset.data
+	const { name, type, currency, notes } = asset
 
 	return (
 		<div className="space-y-6">
@@ -38,5 +35,9 @@ function EditAssetPage() {
 }
 
 export const Route = createFileRoute('/assets/$assetId/edit')({
+	loader: ({ context: { queryClient }, params: { assetId } }) =>
+		queryClient
+			.ensureQueryData(assetQueries.detail(assetId))
+			.catch(rethrowNotFound),
 	component: EditAssetPage,
 })

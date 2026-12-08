@@ -75,10 +75,19 @@ export function useDeletePrice(assetId: string) {
 	)
 }
 
-export function useDeleteAsset() {
+export function useDeleteAsset(assetId: string) {
 	const queryClient = useQueryClient()
-	return $api.useMutation('delete', '/api/v1/assets/{assetId}', {
+	const mutation = $api.useMutation('delete', '/api/v1/assets/{assetId}', {
 		onSuccess: () =>
 			queryClient.invalidateQueries({ queryKey: assetQueries.list().queryKey }),
 	})
+	const removeCachedAsset = () => {
+		queryClient.removeQueries({
+			queryKey: assetQueries.detail(assetId).queryKey,
+		})
+		queryClient.removeQueries({
+			queryKey: assetQueries.prices(assetId).queryKey,
+		})
+	}
+	return { ...mutation, removeCachedAsset }
 }

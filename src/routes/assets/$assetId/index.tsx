@@ -1,7 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
 import { assetQueries, useCreatePrice, useDeleteAsset } from '@/api/assets'
+import { rethrowNotFound } from '@/api/errors'
 import {
 	type ChartConfig,
 	ChartContainer,
@@ -35,18 +36,14 @@ const chartConfig = {
 
 function AssetDetailPage() {
 	const { assetId } = Route.useParams()
-	const asset = useQuery(assetQueries.detail(assetId))
-	const prices = useQuery(assetQueries.prices(assetId))
+	const { data: asset } = useSuspenseQuery(assetQueries.detail(assetId))
+	const { data: prices } = useSuspenseQuery(assetQueries.prices(assetId))
 	const createPrice = useCreatePrice(assetId)
-	const deleteAsset = useDeleteAsset()
+	const deleteAsset = useDeleteAsset(assetId)
 	const navigate = useNavigate()
 
-	if (asset.isPending || prices.isPending) return <p>Loading…</p>
-	if (asset.error?.status === 404) return <p>Asset not found</p>
-	if (asset.error || prices.error) return <p>Failed to load asset</p>
-
-	const { name, type, currency, notes } = asset.data
-	const chartData = prices.data.map((price) => ({
+	const { name, type, currency, notes } = asset
+	const chartData = prices.map((price) => ({
 		recordedAt: new Date(price.recordedAt).getTime(),
 		price: Number(price.unitPrice),
 	}))
@@ -94,7 +91,12 @@ function AssetDetailPage() {
 									onClick={() =>
 										deleteAsset.mutate(
 											{ params: { path: { assetId } } },
-											{ onSuccess: () => void navigate({ to: '/' }) },
+											{
+												onSuccess: async () => {
+													await navigate({ to: '/' })
+													deleteAsset.removeCachedAsset()
+												},
+											},
 										)
 									}
 								>
@@ -151,14 +153,10 @@ function AssetDetailPage() {
 					}
 				/>
 			</section>
-			{prices.data.length > 0 && (
+			{prices.length > 0 && (
 				<section className="space-y-4">
 					<h2 className="text-lg font-semibold">Price history</h2>
-					<PriceTable
-						assetId={assetId}
-						currency={currency}
-						prices={prices.data}
-					/>
+					<PriceTable assetId={assetId} currency={currency} prices={prices} />
 				</section>
 			)}
 		</div>
@@ -166,5 +164,10 @@ function AssetDetailPage() {
 }
 
 export const Route = createFileRoute('/assets/$assetId/')({
+	loader: ({ context: { queryClient }, params: { assetId } }) =>
+		Promise.all([
+			queryClient.ensureQueryData(assetQueries.detail(assetId)),
+			queryClient.ensureQueryData(assetQueries.prices(assetId)),
+		]).catch(rethrowNotFound),
 	component: AssetDetailPage,
 })
