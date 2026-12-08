@@ -20,3 +20,18 @@ export function useCreateAsset() {
 			queryClient.invalidateQueries({ queryKey: assetQueries.list().queryKey }),
 	})
 }
+
+export function useUpdateAsset(assetId: string) {
+	const queryClient = useQueryClient()
+	return $api.useMutation('put', '/api/v1/assets/{assetId}', {
+		onSuccess: () =>
+			Promise.all([
+				queryClient.invalidateQueries({
+					queryKey: assetQueries.list().queryKey,
+				}),
+				queryClient.invalidateQueries({
+					queryKey: assetQueries.detail(assetId).queryKey,
+				}),
+			]),
+	})
+}

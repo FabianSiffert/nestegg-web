@@ -1,4 +1,4 @@
-import { Outlet, createRootRoute } from '@tanstack/react-router'
+import { Outlet, createRootRoute, Link } from '@tanstack/react-router'
 
 export const Route = createRootRoute({
 	component: RootComponent,
@@ -6,8 +6,21 @@ export const Route = createRootRoute({
 
 function RootComponent() {
 	return (
-		<main className="p-6">
-			<Outlet />
-		</main>
+		<>
+			<header className="border-b">
+				<div className="mx-auto max-w-5xl px-6 py-4">
+					<Link
+						to="/"
+						className="flex items-center gap-2 text-lg font-semibold"
+					>
+						<img src="/favicon.svg" alt="" className="size-8" />
+						nestegg
+					</Link>
+				</div>
+			</header>
+			<main className="mx-auto max-w-5xl p-6">
+				<Outlet />
+			</main>
+		</>
 	)
 }
