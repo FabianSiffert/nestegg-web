@@ -14,6 +14,7 @@ import {
 	formatDateTime,
 	formatPrice,
 } from '@/lib/format'
+import { buttonVariants } from '@/components/ui/button'
 
 const chartConfig = {
 	price: { label: 'Price', color: 'var(--chart-2)' },
@@ -42,11 +43,20 @@ function AssetDetailPage() {
 			>
 				← All assets
 			</Link>
-			<div>
-				<h1 className="text-2xl font-semibold">{name}</h1>
-				<p className="text-muted-foreground">
-					{formatAssetType(type)} · {currency}
-				</p>
+			<div className="flex items-start justify-between">
+				<div>
+					<h1 className="text-2xl font-semibold">{name}</h1>
+					<p className="text-muted-foreground">
+						{formatAssetType(type)} · {currency}
+					</p>
+				</div>
+				<Link
+					to="/assets/$assetId/edit"
+					params={{ assetId }}
+					className={buttonVariants({ variant: 'secondary' })}
+				>
+					Edit
+				</Link>
 			</div>
 			{chartData.length === 0 ? (
 				<p>No prices yet</p>
