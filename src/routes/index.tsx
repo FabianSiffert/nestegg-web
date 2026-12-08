@@ -8,8 +8,23 @@ import {
 	CardTitle,
 } from '@/components/ui/card'
 import { formatAssetType, formatPrice } from '@/lib/format'
+import { buttonVariants } from '@/components/ui/button'
 
 function AssetListPage() {
+	return (
+		<div className="space-y-6">
+			<div className="flex items-center justify-between">
+				<h1 className="text-2xl font-semibold">Assets</h1>
+				<Link to="/assets/new" className={buttonVariants()}>
+					Add Asset
+				</Link>
+			</div>
+			<AssetList />
+		</div>
+	)
+}
+
+function AssetList() {
 	const { data, isPending, error } = $api.useQuery('get', '/api/v1/assets')
 
 	if (isPending) return <p>Loading…</p>
