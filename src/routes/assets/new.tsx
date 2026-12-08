@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useCreateAsset } from '@/api/assets'
 import { AssetForm } from '@/components/assets/asset-form'
 
@@ -8,6 +8,12 @@ function NewAssetPage() {
 
 	return (
 		<div className="space-y-6">
+			<Link
+				to="/"
+				className="text-sm text-muted-foreground hover:text-foreground"
+			>
+				← All assets
+			</Link>
 			<h1 className="text-2xl font-semibold">Add asset</h1>
 			<AssetForm
 				defaultValues={{
