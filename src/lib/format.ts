@@ -1,8 +1,8 @@
 import type { components } from '@/api/schema'
 
-type AssetType = components['schemas']['AssetResponse']['type']
+export type AssetType = components['schemas']['AssetResponse']['type']
 
-const assetTypeLabels: Record<AssetType, string> = {
+export const assetTypeLabels: Record<AssetType, string> = {
 	SECURITY: 'Security',
 	CRYPTO: 'Crypto',
 	COLLECTIBLE: 'Collectible',
