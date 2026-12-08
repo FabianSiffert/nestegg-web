@@ -1,5 +1,6 @@
 import { useForm } from '@tanstack/react-form'
-import { createFileRoute } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
@@ -13,6 +14,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select'
+import { $api } from '@/api/client'
+import { toFormErrors } from '@/lib/form-errors'
 
 const assetFormSchema = z.object({
 	name: z.string().trim().min(1, 'Required').max(200, 'At most 200 characters'),
@@ -29,6 +32,9 @@ const assetFormSchema = z.object({
 })
 
 function NewAssetPage() {
+	const createAsset = $api.useMutation('post', '/api/v1/assets')
+	const queryClient = useQueryClient()
+	const navigate = useNavigate()
 	const form = useForm({
 		defaultValues: {
 			name: '',
@@ -39,8 +45,25 @@ function NewAssetPage() {
 		validators: {
 			onChange: assetFormSchema,
 		},
-		onSubmit: ({ value }) => {
-			console.log(value)
+		onSubmit: async ({ value, formApi }) => {
+			try {
+				const asset = await createAsset.mutateAsync({
+					body: {
+						...value,
+						name: value.name.trim(),
+						notes: value.notes || null,
+					},
+				})
+				await queryClient.invalidateQueries({
+					queryKey: ['get', '/api/v1/assets'],
+				})
+				await navigate({
+					to: '/assets/$assetId',
+					params: { assetId: asset.id },
+				})
+			} catch (error) {
+				formApi.setErrorMap({ onSubmit: toFormErrors(error) })
+			}
 		},
 	})
 
@@ -143,7 +166,22 @@ function NewAssetPage() {
 						)
 					}}
 				</form.Field>
-				<Button type="submit">Create</Button>
+				<form.Subscribe
+					selector={(state) =>
+						[state.errorMap.onSubmit, state.isSubmitting] as const
+					}
+				>
+					{([submitError, isSubmitting]) => (
+						<>
+							{typeof submitError === 'string' && (
+								<FieldError>{submitError}</FieldError>
+							)}
+							<Button type="submit" disabled={isSubmitting}>
+								{isSubmitting ? 'Creating…' : 'Create'}
+							</Button>
+						</>
+					)}
+				</form.Subscribe>
 			</form>
 		</div>
 	)
