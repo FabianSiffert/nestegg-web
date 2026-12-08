@@ -53,3 +53,11 @@ export function useCreatePrice(assetId: string) {
 			]),
 	})
 }
+
+export function useDeleteAsset() {
+	const queryClient = useQueryClient()
+	return $api.useMutation('delete', '/api/v1/assets/{assetId}', {
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: assetQueries.list().queryKey }),
+	})
+}

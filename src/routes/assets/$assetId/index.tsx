@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
-import { assetQueries, useCreatePrice } from '@/api/assets'
+import { assetQueries, useCreatePrice, useDeleteAsset } from '@/api/assets'
 import {
 	type ChartConfig,
 	ChartContainer,
@@ -14,8 +14,19 @@ import {
 	formatDateTime,
 	formatPrice,
 } from '@/lib/format'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { PriceForm } from '@/components/assets/price-form'
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 
 const chartConfig = {
 	price: { label: 'Price', color: 'var(--chart-2)' },
@@ -26,6 +37,8 @@ function AssetDetailPage() {
 	const asset = useQuery(assetQueries.detail(assetId))
 	const prices = useQuery(assetQueries.prices(assetId))
 	const createPrice = useCreatePrice(assetId)
+	const deleteAsset = useDeleteAsset()
+	const navigate = useNavigate()
 
 	if (asset.isPending || prices.isPending) return <p>Loading…</p>
 	if (asset.error?.status === 404) return <p>Asset not found</p>
@@ -52,13 +65,48 @@ function AssetDetailPage() {
 						{formatAssetType(type)} · {currency}
 					</p>
 				</div>
-				<Link
-					to="/assets/$assetId/edit"
-					params={{ assetId }}
-					className={buttonVariants({ variant: 'secondary' })}
-				>
-					Edit
-				</Link>
+				<div className="flex gap-2">
+					<AlertDialog>
+						<AlertDialogTrigger render={<Button variant="destructive" />}>
+							Delete
+						</AlertDialogTrigger>
+						<AlertDialogContent>
+							<AlertDialogHeader>
+								<AlertDialogTitle>Delete {name}?</AlertDialogTitle>
+								<AlertDialogDescription>
+									This also deletes all of its prices. This cannot be undone.
+								</AlertDialogDescription>
+							</AlertDialogHeader>
+							{deleteAsset.error && (
+								<p className="text-sm text-destructive">
+									Failed to delete asset
+								</p>
+							)}
+							<AlertDialogFooter>
+								<AlertDialogCancel>Cancel</AlertDialogCancel>
+								<AlertDialogAction
+									variant="destructive"
+									disabled={deleteAsset.isPending}
+									onClick={() =>
+										deleteAsset.mutate(
+											{ params: { path: { assetId } } },
+											{ onSuccess: () => void navigate({ to: '/' }) },
+										)
+									}
+								>
+									{deleteAsset.isPending ? 'Deleting…' : 'Delete'}
+								</AlertDialogAction>
+							</AlertDialogFooter>
+						</AlertDialogContent>
+					</AlertDialog>
+					<Link
+						to="/assets/$assetId/edit"
+						params={{ assetId }}
+						className={buttonVariants({ variant: 'secondary' })}
+					>
+						Edit
+					</Link>
+				</div>
 			</div>
 			{chartData.length === 0 ? (
 				<p>No prices yet</p>
