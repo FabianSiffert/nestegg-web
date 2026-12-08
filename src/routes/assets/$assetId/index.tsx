@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
-import { assetQueries } from '@/api/assets'
+import { assetQueries, useCreatePrice } from '@/api/assets'
 import {
 	type ChartConfig,
 	ChartContainer,
@@ -15,6 +15,7 @@ import {
 	formatPrice,
 } from '@/lib/format'
 import { buttonVariants } from '@/components/ui/button'
+import { PriceForm } from '@/components/assets/price-form'
 
 const chartConfig = {
 	price: { label: 'Price', color: 'var(--chart-2)' },
@@ -24,6 +25,7 @@ function AssetDetailPage() {
 	const { assetId } = Route.useParams()
 	const asset = useQuery(assetQueries.detail(assetId))
 	const prices = useQuery(assetQueries.prices(assetId))
+	const createPrice = useCreatePrice(assetId)
 
 	if (asset.isPending || prices.isPending) return <p>Loading…</p>
 	if (asset.error?.status === 404) return <p>Asset not found</p>
@@ -88,6 +90,11 @@ function AssetDetailPage() {
 					</LineChart>
 				</ChartContainer>
 			)}
+			<PriceForm
+				onSubmit={(body) =>
+					createPrice.mutateAsync({ params: { path: { assetId } }, body })
+				}
+			/>
 		</div>
 	)
 }

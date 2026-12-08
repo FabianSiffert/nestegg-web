@@ -35,3 +35,21 @@ export function useUpdateAsset(assetId: string) {
 			]),
 	})
 }
+
+export function useCreatePrice(assetId: string) {
+	const queryClient = useQueryClient()
+	return $api.useMutation('post', '/api/v1/assets/{assetId}/prices', {
+		onSuccess: () =>
+			Promise.all([
+				queryClient.invalidateQueries({
+					queryKey: assetQueries.prices(assetId).queryKey,
+				}),
+				queryClient.invalidateQueries({
+					queryKey: assetQueries.detail(assetId).queryKey,
+				}),
+				queryClient.invalidateQueries({
+					queryKey: assetQueries.list().queryKey,
+				}),
+			]),
+	})
+}
