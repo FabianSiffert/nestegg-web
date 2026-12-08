@@ -64,7 +64,11 @@ export function PriceTable({ assetId, currency, prices }: PriceTableProps) {
 							{price.note}
 						</TableCell>
 						<TableCell className="text-right">
-							<EditPriceDialog assetId={assetId} price={price} />
+							<EditPriceDialog
+								assetId={assetId}
+								currency={currency}
+								price={price}
+							/>
 							<DeletePriceDialog
 								assetId={assetId}
 								currency={currency}
@@ -80,10 +84,11 @@ export function PriceTable({ assetId, currency, prices }: PriceTableProps) {
 
 type PriceActionProps = {
 	assetId: string
+	currency: string
 	price: PricePoint
 }
 
-function EditPriceDialog({ assetId, price }: PriceActionProps) {
+function EditPriceDialog({ assetId, currency, price }: PriceActionProps) {
 	const [open, setOpen] = useState(false)
 	const updatePrice = useUpdatePrice(assetId)
 
@@ -101,6 +106,7 @@ function EditPriceDialog({ assetId, price }: PriceActionProps) {
 					<DialogTitle>Edit price</DialogTitle>
 				</DialogHeader>
 				<PriceForm
+					currency={currency}
 					initialValues={price}
 					submitLabel="Save"
 					onSubmit={async (body) => {
@@ -116,11 +122,7 @@ function EditPriceDialog({ assetId, price }: PriceActionProps) {
 	)
 }
 
-function DeletePriceDialog({
-	assetId,
-	currency,
-	price,
-}: PriceActionProps & { currency: string }) {
+function DeletePriceDialog({ assetId, currency, price }: PriceActionProps) {
 	const deletePrice = useDeletePrice(assetId)
 
 	return (

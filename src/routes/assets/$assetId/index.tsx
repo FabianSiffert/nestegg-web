@@ -45,7 +45,7 @@ function AssetDetailPage() {
 	if (asset.error?.status === 404) return <p>Asset not found</p>
 	if (asset.error || prices.error) return <p>Failed to load asset</p>
 
-	const { name, type, currency } = asset.data
+	const { name, type, currency, notes } = asset.data
 	const chartData = prices.data.map((price) => ({
 		recordedAt: new Date(price.recordedAt).getTime(),
 		price: Number(price.unitPrice),
@@ -65,6 +65,9 @@ function AssetDetailPage() {
 					<p className="text-muted-foreground">
 						{formatAssetType(type)} · {currency}
 					</p>
+					{notes && (
+						<p className="mt-2 max-w-prose whitespace-pre-wrap">{notes}</p>
+					)}
 				</div>
 				<div className="flex gap-2">
 					<AlertDialog>
@@ -142,6 +145,7 @@ function AssetDetailPage() {
 			<section className="space-y-4">
 				<h2 className="text-lg font-semibold">Add price</h2>
 				<PriceForm
+					currency={currency}
 					onSubmit={(body) =>
 						createPrice.mutateAsync({ params: { path: { assetId } }, body })
 					}

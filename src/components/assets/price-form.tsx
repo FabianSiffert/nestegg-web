@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toFormErrors } from '@/lib/form-errors'
+import { formatPrice } from '@/lib/format'
 
 type PricePointRequest = components['schemas']['PricePointRequest']
 
@@ -38,12 +39,14 @@ const priceFormSchema = z.object({
 })
 
 type PriceFormProps = {
+	currency: string
 	initialValues?: PricePointRequest
 	submitLabel?: string
 	onSubmit: (body: PricePointRequest) => Promise<unknown>
 }
 
 export function PriceForm({
+	currency,
 	initialValues,
 	submitLabel = 'Add',
 	onSubmit,
@@ -82,13 +85,15 @@ export function PriceForm({
 							field.state.meta.isTouched && !field.state.meta.isValid
 						return (
 							<Field data-invalid={isInvalid}>
-								<FieldLabel htmlFor={field.name}>Unit price</FieldLabel>
+								<FieldLabel htmlFor={field.name}>
+									Unit price ({currency})
+								</FieldLabel>
 								<Input
 									id={field.name}
 									name={field.name}
 									value={field.state.value}
 									inputMode="decimal"
-									placeholder="0.00"
+									placeholder={formatPrice(0, currency)}
 									onBlur={field.handleBlur}
 									onChange={(e) => field.handleChange(e.target.value)}
 									aria-invalid={isInvalid}
@@ -105,15 +110,26 @@ export function PriceForm({
 						return (
 							<Field data-invalid={isInvalid}>
 								<FieldLabel htmlFor={field.name}>Recorded at</FieldLabel>
-								<Input
-									id={field.name}
-									name={field.name}
-									type="datetime-local"
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(e) => field.handleChange(e.target.value)}
-									aria-invalid={isInvalid}
-								/>
+								<div className="flex gap-2">
+									<Input
+										id={field.name}
+										name={field.name}
+										type="datetime-local"
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										aria-invalid={isInvalid}
+									/>
+									<Button
+										type="button"
+										variant="secondary"
+										onClick={() =>
+											field.handleChange(toLocalDateTime(new Date()))
+										}
+									>
+										Now
+									</Button>
+								</div>
 								{isInvalid && <FieldError errors={field.state.meta.errors} />}
 							</Field>
 						)
