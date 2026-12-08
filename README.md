@@ -4,12 +4,20 @@ Web client for nestegg, a tracker for every kind of investment: stocks and ETFs,
 
 The REST API lives in [nestegg-backend](https://github.com/FabianSiffert/nestegg-backend).
 
+## Features
+
+- Asset list with type and latest price
+- Asset detail page with a price history chart and table
+- Create, edit and delete assets
+- Add, edit and delete prices, with server validation errors shown on the matching form fields
+
 ## Tech stack
 
 - React, TypeScript and Vite
 - TanStack Router (file-based, type-safe routing)
 - TanStack Query (server state)
-- Tailwind CSS and shadcn/ui
+- TanStack Form and Zod (forms and client-side validation)
+- Tailwind CSS and shadcn/ui, Recharts for charts
 - openapi-typescript, openapi-fetch and openapi-react-query (typed API access)
 - ESLint, Prettier, husky and lint-staged
 - pnpm
@@ -47,10 +55,11 @@ The API types are generated from the backend's OpenAPI spec, not written by hand
 2. `pnpm api:update` downloads it to `openapi/openapi.json`.
 3. `pnpm api:generate` turns it into `src/api/schema.d.ts`.
 4. `src/api/client.ts` creates a typed `fetch` client (`api`) and TanStack Query hooks (`$api`) from these types.
+5. `src/api/assets.ts` builds query options and mutations on top of `$api`. The mutations invalidate the affected queries, so lists, details and charts stay up to date.
 
 Both the spec and the generated types are committed, so every API change shows up in a diff. Prettier ignores both files, so they always match the generator output exactly.
 
-The workflow `.github/workflows/api-spec-sync.yml` runs both steps daily and can also be started manually. When the spec has changed, it opens or updates the pull request "Update API spec". CI runs on that pull request, so a breaking API change shows up as a failing type check or build before it is merged.
+The workflow `.github/workflows/api-spec-sync.yml` runs `pnpm api:update` and `pnpm api:generate` daily and can also be started manually. When the spec has changed, it opens or updates the pull request "Update API spec". CI runs on that pull request, so a breaking API change shows up as a failing type check or build before it is merged.
 
 The workflow authenticates with the repository secret `SPEC_SYNC_TOKEN`, a fine-grained personal access token with write access to contents and pull requests. Pull requests created with the default `GITHUB_TOKEN` do not trigger other workflows, so CI would not run on them. The token expires; when it does, the sync fails until a new token is stored in the secret.
 
@@ -62,7 +71,8 @@ The workflow authenticates with the repository secret `SPEC_SYNC_TOKEN`, a fine-
 
 ```
 openapi/            OpenAPI spec downloaded from the backend
-src/api/            Generated schema and typed API client
+src/api/            Generated schema, typed API client, asset queries and mutations
+src/components/     Feature components such as the asset and price forms
 src/components/ui/  shadcn/ui components (source owned by this repo)
 src/lib/            Shared utilities
 src/routes/         File-based routes; src/routeTree.gen.ts is generated from them
