@@ -82,6 +82,6 @@ function AssetDetailPage() {
 	)
 }
 
-export const Route = createFileRoute('/assets/$assetId')({
+export const Route = createFileRoute('/assets/$assetId/')({
 	component: AssetDetailPage,
 })

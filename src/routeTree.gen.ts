@@ -10,17 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AssetsAssetIdRouteImport } from './routes/assets/$assetId'
 import { Route as AssetsNewRouteImport } from './routes/assets/new'
+import { Route as AssetsAssetIdIndexRouteImport } from './routes/assets/$assetId/index'
+import { Route as AssetsAssetIdEditRouteImport } from './routes/assets/$assetId/edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AssetsAssetIdRoute = AssetsAssetIdRouteImport.update({
-  id: '/assets/$assetId',
-  path: '/assets/$assetId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssetsNewRoute = AssetsNewRouteImport.update({
@@ -28,35 +24,54 @@ const AssetsNewRoute = AssetsNewRouteImport.update({
   path: '/assets/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssetsAssetIdIndexRoute = AssetsAssetIdIndexRouteImport.update({
+  id: '/assets/$assetId/',
+  path: '/assets/$assetId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssetsAssetIdEditRoute = AssetsAssetIdEditRouteImport.update({
+  id: '/assets/$assetId/edit',
+  path: '/assets/$assetId/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/assets/$assetId': typeof AssetsAssetIdRoute
   '/assets/new': typeof AssetsNewRoute
+  '/assets/$assetId/edit': typeof AssetsAssetIdEditRoute
+  '/assets/$assetId/': typeof AssetsAssetIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/assets/$assetId': typeof AssetsAssetIdRoute
   '/assets/new': typeof AssetsNewRoute
+  '/assets/$assetId/edit': typeof AssetsAssetIdEditRoute
+  '/assets/$assetId': typeof AssetsAssetIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/assets/$assetId': typeof AssetsAssetIdRoute
   '/assets/new': typeof AssetsNewRoute
+  '/assets/$assetId/edit': typeof AssetsAssetIdEditRoute
+  '/assets/$assetId/': typeof AssetsAssetIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/assets/$assetId' | '/assets/new'
+  fullPaths: '/' | '/assets/new' | '/assets/$assetId/edit' | '/assets/$assetId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/assets/$assetId' | '/assets/new'
-  id: '__root__' | '/' | '/assets/$assetId' | '/assets/new'
+  to: '/' | '/assets/new' | '/assets/$assetId/edit' | '/assets/$assetId'
+  id:
+    | '__root__'
+    | '/'
+    | '/assets/new'
+    | '/assets/$assetId/edit'
+    | '/assets/$assetId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AssetsAssetIdRoute: typeof AssetsAssetIdRoute
   AssetsNewRoute: typeof AssetsNewRoute
+  AssetsAssetIdEditRoute: typeof AssetsAssetIdEditRoute
+  AssetsAssetIdIndexRoute: typeof AssetsAssetIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,13 +83,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/assets/$assetId': {
-      id: '/assets/$assetId'
-      path: '/assets/$assetId'
-      fullPath: '/assets/$assetId'
-      preLoaderRoute: typeof AssetsAssetIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/assets/new': {
       id: '/assets/new'
       path: '/assets/new'
@@ -82,13 +90,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssetsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assets/$assetId/': {
+      id: '/assets/$assetId/'
+      path: '/assets/$assetId'
+      fullPath: '/assets/$assetId/'
+      preLoaderRoute: typeof AssetsAssetIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assets/$assetId/edit': {
+      id: '/assets/$assetId/edit'
+      path: '/assets/$assetId/edit'
+      fullPath: '/assets/$assetId/edit'
+      preLoaderRoute: typeof AssetsAssetIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AssetsAssetIdRoute: AssetsAssetIdRoute,
   AssetsNewRoute: AssetsNewRoute,
+  AssetsAssetIdEditRoute: AssetsAssetIdEditRoute,
+  AssetsAssetIdIndexRoute: AssetsAssetIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
