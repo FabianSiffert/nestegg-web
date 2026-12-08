@@ -1,0 +1,180 @@
+import { useForm } from '@tanstack/react-form'
+import { z } from 'zod'
+import type { components } from '@/api/schema'
+import { Button } from '@/components/ui/button'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { toFormErrors } from '@/lib/form-errors'
+import { assetTypeLabels } from '@/lib/format'
+
+const assetFormSchema = z.object({
+	name: z.string().trim().min(1, 'Required').max(200, 'At most 200 characters'),
+	type: z.enum([
+		'SECURITY',
+		'CRYPTO',
+		'COLLECTIBLE',
+		'REAL_ESTATE',
+		'CASH',
+		'OTHER',
+	]),
+	currency: z.string().regex(/^[A-Z]{3}$/, 'Three uppercase letters, e.g. EUR'),
+	notes: z.string().max(2000, 'At most 2000 characters'),
+})
+
+type AssetRequest = components['schemas']['AssetRequest']
+
+export type AssetFormValues = z.infer<typeof assetFormSchema>
+
+type AssetFormProps = {
+	defaultValues: AssetFormValues
+	submitLabel: string
+	onSubmit: (body: AssetRequest) => Promise<unknown>
+}
+
+export function AssetForm({
+	defaultValues,
+	submitLabel,
+	onSubmit,
+}: AssetFormProps) {
+	const form = useForm({
+		defaultValues,
+		validators: {
+			onChange: assetFormSchema,
+		},
+		onSubmit: async ({ value, formApi }) => {
+			try {
+				await onSubmit({
+					...value,
+					name: value.name.trim(),
+					notes: value.notes || null,
+				})
+			} catch (error) {
+				formApi.setErrorMap({ onSubmit: toFormErrors(error) })
+			}
+		},
+	})
+
+	return (
+		<form
+			className="space-y-4"
+			onSubmit={(e) => {
+				e.preventDefault()
+				void form.handleSubmit()
+			}}
+		>
+			<form.Field name="name">
+				{(field) => {
+					const isInvalid =
+						field.state.meta.isTouched && !field.state.meta.isValid
+					return (
+						<Field data-invalid={isInvalid}>
+							<FieldLabel htmlFor={field.name}>Name</FieldLabel>
+							<Input
+								id={field.name}
+								name={field.name}
+								value={field.state.value}
+								onBlur={field.handleBlur}
+								onChange={(e) => field.handleChange(e.target.value)}
+								aria-invalid={isInvalid}
+							/>
+							{isInvalid && <FieldError errors={field.state.meta.errors} />}
+						</Field>
+					)
+				}}
+			</form.Field>
+			<form.Field name="type">
+				{(field) => (
+					<Field>
+						<FieldLabel htmlFor={field.name}>Type</FieldLabel>
+						<Select
+							items={assetTypeLabels}
+							value={field.state.value}
+							onValueChange={(value) => {
+								if (value) field.handleChange(value)
+							}}
+						>
+							<SelectTrigger id={field.name} className="w-full">
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								{Object.entries(assetTypeLabels).map(([value, label]) => (
+									<SelectItem key={value} value={value}>
+										{label}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+					</Field>
+				)}
+			</form.Field>
+			<form.Field name="currency">
+				{(field) => {
+					const isInvalid =
+						field.state.meta.isTouched && !field.state.meta.isValid
+					return (
+						<Field data-invalid={isInvalid}>
+							<FieldLabel htmlFor={field.name}>Currency</FieldLabel>
+							<Input
+								id={field.name}
+								name={field.name}
+								value={field.state.value}
+								placeholder="EUR"
+								maxLength={3}
+								onBlur={field.handleBlur}
+								onChange={(e) =>
+									field.handleChange(e.target.value.toUpperCase())
+								}
+								aria-invalid={isInvalid}
+							/>
+							{isInvalid && <FieldError errors={field.state.meta.errors} />}
+						</Field>
+					)
+				}}
+			</form.Field>
+			<form.Field name="notes">
+				{(field) => {
+					const isInvalid =
+						field.state.meta.isTouched && !field.state.meta.isValid
+					return (
+						<Field data-invalid={isInvalid}>
+							<FieldLabel htmlFor={field.name}>Notes (optional)</FieldLabel>
+							<Textarea
+								id={field.name}
+								name={field.name}
+								value={field.state.value}
+								onBlur={field.handleBlur}
+								onChange={(e) => field.handleChange(e.target.value)}
+								aria-invalid={isInvalid}
+							/>
+							{isInvalid && <FieldError errors={field.state.meta.errors} />}
+						</Field>
+					)
+				}}
+			</form.Field>
+			<form.Subscribe
+				selector={(state) =>
+					[state.errorMap.onSubmit, state.isSubmitting] as const
+				}
+			>
+				{([submitError, isSubmitting]) => (
+					<>
+						{typeof submitError === 'string' && (
+							<FieldError>{submitError}</FieldError>
+						)}
+						<Button type="submit" disabled={isSubmitting}>
+							{isSubmitting ? 'Saving…' : submitLabel}
+						</Button>
+					</>
+				)}
+			</form.Subscribe>
+		</form>
+	)
+}
