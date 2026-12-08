@@ -1,5 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { $api } from '@/api/client'
+import { assetQueries } from '@/api/assets'
 import {
 	Card,
 	CardContent,
@@ -25,7 +26,7 @@ function AssetListPage() {
 }
 
 function AssetList() {
-	const { data, isPending, error } = $api.useQuery('get', '/api/v1/assets')
+	const { data, isPending, error } = useQuery(assetQueries.list())
 
 	if (isPending) return <p>Loading…</p>
 	if (error) return <p>Failed to load assets</p>

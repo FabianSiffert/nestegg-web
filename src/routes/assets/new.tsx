@@ -1,5 +1,4 @@
 import { useForm } from '@tanstack/react-form'
-import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
@@ -14,7 +13,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select'
-import { $api } from '@/api/client'
+import { useCreateAsset } from '@/api/assets'
 import { toFormErrors } from '@/lib/form-errors'
 
 const assetFormSchema = z.object({
@@ -32,8 +31,7 @@ const assetFormSchema = z.object({
 })
 
 function NewAssetPage() {
-	const createAsset = $api.useMutation('post', '/api/v1/assets')
-	const queryClient = useQueryClient()
+	const createAsset = useCreateAsset()
 	const navigate = useNavigate()
 	const form = useForm({
 		defaultValues: {
@@ -53,9 +51,6 @@ function NewAssetPage() {
 						name: value.name.trim(),
 						notes: value.notes || null,
 					},
-				})
-				await queryClient.invalidateQueries({
-					queryKey: ['get', '/api/v1/assets'],
 				})
 				await navigate({
 					to: '/assets/$assetId',

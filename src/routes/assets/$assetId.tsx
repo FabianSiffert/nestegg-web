@@ -1,6 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
-import { $api } from '@/api/client'
+import { assetQueries } from '@/api/assets'
 import {
 	type ChartConfig,
 	ChartContainer,
@@ -20,9 +21,8 @@ const chartConfig = {
 
 function AssetDetailPage() {
 	const { assetId } = Route.useParams()
-	const params = { params: { path: { assetId } } }
-	const asset = $api.useQuery('get', '/api/v1/assets/{assetId}', params)
-	const prices = $api.useQuery('get', '/api/v1/assets/{assetId}/prices', params)
+	const asset = useQuery(assetQueries.detail(assetId))
+	const prices = useQuery(assetQueries.prices(assetId))
 
 	if (asset.isPending || prices.isPending) return <p>Loading…</p>
 	if (asset.error?.status === 404) return <p>Asset not found</p>
