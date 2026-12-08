@@ -94,6 +94,7 @@ function AssetDetailPage() {
 											{
 												onSuccess: async () => {
 													await navigate({ to: '/' })
+													// Remove only after navigating away: removing while this page is mounted refetches the deleted asset and flashes the error page.
 													deleteAsset.removeCachedAsset()
 												},
 											},
