@@ -16,6 +16,7 @@ import {
 } from '@/lib/format'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PriceForm } from '@/components/assets/price-form'
+import { PriceTable } from '@/components/assets/price-table'
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -138,11 +139,24 @@ function AssetDetailPage() {
 					</LineChart>
 				</ChartContainer>
 			)}
-			<PriceForm
-				onSubmit={(body) =>
-					createPrice.mutateAsync({ params: { path: { assetId } }, body })
-				}
-			/>
+			<section className="space-y-4">
+				<h2 className="text-lg font-semibold">Add price</h2>
+				<PriceForm
+					onSubmit={(body) =>
+						createPrice.mutateAsync({ params: { path: { assetId } }, body })
+					}
+				/>
+			</section>
+			{prices.data.length > 0 && (
+				<section className="space-y-4">
+					<h2 className="text-lg font-semibold">Price history</h2>
+					<PriceTable
+						assetId={assetId}
+						currency={currency}
+						prices={prices.data}
+					/>
+				</section>
+			)}
 		</div>
 	)
 }

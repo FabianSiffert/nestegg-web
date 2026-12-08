@@ -6,10 +6,21 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toFormErrors } from '@/lib/form-errors'
 
-function nowAsLocalDateTime() {
-	const now = new Date()
-	now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
-	return now.toISOString().slice(0, 16)
+type PricePointRequest = components['schemas']['PricePointRequest']
+
+function toLocalDateTime(date: Date) {
+	const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+	return local.toISOString().slice(0, 16)
+}
+
+function toFormValues(price?: PricePointRequest) {
+	return {
+		unitPrice: price?.unitPrice ?? '',
+		recordedAt: toLocalDateTime(
+			price ? new Date(price.recordedAt) : new Date(),
+		),
+		note: price?.note ?? '',
+	}
 }
 
 const priceFormSchema = z.object({
@@ -26,19 +37,19 @@ const priceFormSchema = z.object({
 	note: z.string().max(2000, 'At most 2000 characters'),
 })
 
-type PricePointRequest = components['schemas']['PricePointRequest']
-
 type PriceFormProps = {
+	initialValues?: PricePointRequest
+	submitLabel?: string
 	onSubmit: (body: PricePointRequest) => Promise<unknown>
 }
 
-export function PriceForm({ onSubmit }: PriceFormProps) {
+export function PriceForm({
+	initialValues,
+	submitLabel = 'Add',
+	onSubmit,
+}: PriceFormProps) {
 	const form = useForm({
-		defaultValues: {
-			unitPrice: '',
-			recordedAt: nowAsLocalDateTime(),
-			note: '',
-		},
+		defaultValues: toFormValues(initialValues),
 		validators: { onChange: priceFormSchema },
 		onSubmit: async ({ value, formApi }) => {
 			try {
@@ -47,11 +58,9 @@ export function PriceForm({ onSubmit }: PriceFormProps) {
 					recordedAt: new Date(value.recordedAt).toISOString(),
 					note: value.note || null,
 				})
-				formApi.reset({
-					unitPrice: '',
-					recordedAt: nowAsLocalDateTime(),
-					note: '',
-				})
+				if (!initialValues) {
+					formApi.reset(toFormValues())
+				}
 			} catch (error) {
 				formApi.setErrorMap({ onSubmit: toFormErrors(error) })
 			}
@@ -142,7 +151,7 @@ export function PriceForm({ onSubmit }: PriceFormProps) {
 							<FieldError>{submitError}</FieldError>
 						)}
 						<Button type="submit" disabled={isSubmitting}>
-							{isSubmitting ? 'Saving…' : 'Add'}
+							{isSubmitting ? 'Saving…' : submitLabel}
 						</Button>
 					</>
 				)}

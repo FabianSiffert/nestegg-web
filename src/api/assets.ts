@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { $api } from '@/api/client'
 
 export const assetQueries = {
@@ -36,22 +36,43 @@ export function useUpdateAsset(assetId: string) {
 	})
 }
 
+function invalidatePriceChange(queryClient: QueryClient, assetId: string) {
+	return Promise.all([
+		queryClient.invalidateQueries({
+			queryKey: assetQueries.prices(assetId).queryKey,
+		}),
+		queryClient.invalidateQueries({
+			queryKey: assetQueries.detail(assetId).queryKey,
+		}),
+		queryClient.invalidateQueries({
+			queryKey: assetQueries.list().queryKey,
+		}),
+	])
+}
+
 export function useCreatePrice(assetId: string) {
 	const queryClient = useQueryClient()
 	return $api.useMutation('post', '/api/v1/assets/{assetId}/prices', {
-		onSuccess: () =>
-			Promise.all([
-				queryClient.invalidateQueries({
-					queryKey: assetQueries.prices(assetId).queryKey,
-				}),
-				queryClient.invalidateQueries({
-					queryKey: assetQueries.detail(assetId).queryKey,
-				}),
-				queryClient.invalidateQueries({
-					queryKey: assetQueries.list().queryKey,
-				}),
-			]),
+		onSuccess: () => invalidatePriceChange(queryClient, assetId),
 	})
+}
+
+export function useUpdatePrice(assetId: string) {
+	const queryClient = useQueryClient()
+	return $api.useMutation('put', '/api/v1/assets/{assetId}/prices/{priceId}', {
+		onSuccess: () => invalidatePriceChange(queryClient, assetId),
+	})
+}
+
+export function useDeletePrice(assetId: string) {
+	const queryClient = useQueryClient()
+	return $api.useMutation(
+		'delete',
+		'/api/v1/assets/{assetId}/prices/{priceId}',
+		{
+			onSuccess: () => invalidatePriceChange(queryClient, assetId),
+		},
+	)
 }
 
 export function useDeleteAsset() {
